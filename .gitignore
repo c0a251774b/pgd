@@ -1,2 +1,2 @@
 *.venv
-switchdict.py
+__pycache__/
