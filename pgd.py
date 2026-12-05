@@ -151,7 +151,12 @@ class Event:
         登録する関数は、eventオブジェクトを受け取れる形にしてください
         """
         def decorator(func):
-            self.handler[event_type].append(EventHandler(func, condition))
+            handlers = self.handler[event_type]
+
+            if any(handler.func is func for handler in handlers):
+                raise ValueError
+
+            handlers.append(EventHandler(func, condition))
 
             return func
         return decorator
