@@ -1,41 +1,56 @@
+from collections.abc import Hashable, Iterator
+from typing import Any, Literal
+
+
 class IdxDict:
-    """辞書にキーとは別の一意なIDを追加して管理するクラス。"""
-    def __init__(self):
-        self.next_id = 0
-        self.key2id = {}  #key->id
-        self.id2elem = {}  #id->(key, value)
+    """
+    キーとは別に一意なIDを付与して要素を管理するクラス。
+    各要素はIDとキーの両方で識別できる。
+    """
+    def __init__(self) -> None:
+        self.next_id: int = 0
+        self.key2id: dict[Hashable, int] = {}  #key->id
+        self.id2elem: dict[int, tuple[Hashable, Any]] = {}  #id->(key, value)
 
     # 特殊メソッド=====================================
-    def __repr__(self):
+    def __repr__(self) -> str:
         items = [f"ID:{i} ({k!r}: {v!r})" for i, (k, v) in self.id2elem.items()]
         return "{" + ", ".join(items) + "}"
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self.id2elem)
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[tuple[int, Hashable, Any]]:
         return ((itemid, key, value) for itemid, (key, value) in self.id2elem.items())
 
     # =============================================
 
-    def add(self, key, value):
+    def add(self, key: Hashable, value: Any) -> int:
         """
         要素を追加、または既存の要素を更新する。
 
         指定したキーが既に登録されている場合は、
-        IDを維持したまま値を更新する。
+        既存のIDを維持したまま値を更新する。
 
         登録されていないキーの場合は、新しいIDを発行する。
 
-        引数
-        key:
-            要素を識別するためのキー。重複不可。
+        Parameters
+        ----------
+        key : Any
+            要素を識別するためのキー。
+            辞書のキーとして使用可能なオブジェクトを指定する。
+        value : Any
+            登録または更新する値。
 
-        value:
-            登録する値。
-
-        戻り値:
+        Returns
+        -------
+        int
             登録または更新された要素のID。
+
+        Notes
+        -----
+            既存のキーを指定して更新しても、IDは変更されない。
+            新しいIDはnext_idを使用して発行される。
         """
         #既に登録されている場合
         if key in self.key2id:
@@ -53,76 +68,122 @@ class IdxDict:
 
         return itemid
 
-    def get_by_id(self, itemid, needkey=True):
+    def get(self, attr: Hashable, by: Literal["id", "key"]) -> tuple[int, Hashable, Any]:
         """
-        IDを指定して要素を取得する。
+        iIDまたはキーを指定して要素を取得する。
 
-        引数
-        itemid:
-            取得する要素のID。
+        Parameters
+        ----------
+        attr : Hashable
+            取得する要素のIDまたはキー。
+        by : Literal["id", "key"]
+            検索方法。
+            "id" の場合はIDで検索し、
+            "key" の場合はキーで検索する。
 
-        needkey: bool
-            Trueの場合は(key, value)を返す。
-            Falseの場合はvalueのみを返す。
-            デフォルトはTrue。
+        Returns
+        -------
+        tuple
+            (id, key, value) の形式で要素を返す。
 
-        戻り値:
-            needkeyの指定に応じた要素。
+        Raises
+        ------
+        ValueError
+            byに"id"または"key"以外が指定された場合。
+        KeyError
+            指定されたIDまたはキーが存在しない場合。
         """
-        elem = self.id2elem[itemid]
+        if by == "id":
+            if not isinstance(attr, int):
+                raise TypeError
 
-        if needkey:
-            return elem
+            itemid = attr
 
-        return elem[1]
+        elif by == "key":
+            itemid = self.key2id[attr]
 
-    def get_by_key(self, key, needid=True):
+        else:
+            raise ValueError
+
+        return (itemid, *self.id2elem[itemid])
+
+    def delete(self, attr: Hashable, by: Literal["id", "key"]) -> Any:
         """
-        キーを指定して要素を取得する。
+        IDまたはキーを指定して要素を削除する。
 
-        引数
-        key:
-            取得する要素のキー。
+        要素を削除すると、IDとキーの対応関係も同時に削除する。
 
-        needid: bool
-            Trueの場合は(id, (key, value))を返す。
-            Falseの場合は(key, value)を返す。
-            デフォルトはTrue。
+        Parameters
+        ----------
+        attr : Any
+            削除する要素のIDまたはキー。
+        by : Literal["id", "key"]
+            削除方法。
+            "id" の場合はIDで指定し、
+            "key" の場合はキーで指定する。
 
-        戻り値:
-            needidの指定に応じた要素。
+        Returns
+        -------
+        Any
+            削除した要素の値。
+
+        Raises
+        ------
+        ValueError
+            byに"id"または"key"以外が指定された場合。
+        KeyError
+            指定されたIDまたはキーが存在しない場合。
+
+        Notes
+        -----
+        削除されたIDは再利用されない。
         """
-        itemid = self.key2id[key]
-        value = self.id2elem[itemid]
+        if by == "id":
+            key, value = self.id2elem.pop(attr)
 
-        if needid:
-            return (itemid, value)
+        elif by == "key":
+            itemid = self.key2id[attr]
+            key, value = self.id2elem.pop(itemid)
 
-        return value
+        else:
+            raise ValueError
 
-    def del_by_id(self, itemid):
-        """
-        IDを指定して要素を削除する。削除した要素のキーとIDの対応関係も同時に削除する。
-        引数
-        itemid:
-            削除する要素のID。
-
-        戻り値:
-            削除した要素のvalue。
-        """
-        key, value = self.id2elem.pop(itemid)
         del self.key2id[key]
         return value
 
-    def del_by_key(self, key):
+    def has(self, attr: Hashable, by: Literal["id", "key"]) -> bool:
         """
-        Keyを指定して要素を削除する。削除した要素のキーとIDの対応関係も同時に削除する。
-        引数
-        key:
-            削除する要素のKey。
+        IDまたはキーを指定して要素の存在を確認する。
 
-        戻り値:
-            削除した要素のvalue。
+        Parameters
+        ----------
+        attr : Any
+            存在を確認する要素のIDまたはキー。
+        by : Literal["id", "key"]
+            検索方法。
+            "id" の場合はIDで検索し、
+            "key" の場合はキーで検索する。
+
+        Returns
+        -------
+        bool
+            要素が存在する場合はTrue、
+            存在しない場合はFalse。
+
+        Raises
+        ------
+        ValueError
+            byに"id"または"key"以外が指定された場合。
         """
-        itemid = self.key2id[key]
-        return self.del_by_id(itemid)
+        if by == "id":
+            return attr in self.id2elem
+
+        if by == "key":
+            return attr in self.key2id
+
+        raise ValueError
+
+    def clear(self) -> None:
+        self.next_id = 0
+        self.id2elem.clear()
+        self.key2id.clear()
