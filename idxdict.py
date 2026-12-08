@@ -25,7 +25,7 @@ class IdxDict:
 
     # =============================================
 
-    def add(self, key: Hashable, value: Any) -> int:
+    def set(self, key: Hashable, value: Any) -> int:
         """
         要素を追加、または既存の要素を更新する。
 
@@ -88,6 +88,8 @@ class IdxDict:
 
         Raises
         ------
+        TypeError
+            byにidが指定されているのに、attrがintでない場合
         ValueError
             byに"id"または"key"以外が指定された場合。
         KeyError
@@ -129,6 +131,8 @@ class IdxDict:
 
         Raises
         ------
+        TypeError
+            byにidが指定されているのに、attrがintでない場合
         ValueError
             byに"id"または"key"以外が指定された場合。
         KeyError
@@ -179,6 +183,9 @@ class IdxDict:
             byに"id"または"key"以外が指定された場合。
         """
         if by == "id":
+            if isinstance(attr, int):
+                raise TypeError
+
             return attr in self.id2elem
 
         if by == "key":
@@ -186,7 +193,17 @@ class IdxDict:
 
         raise ValueError
 
-    def clear(self) -> None:
+    def reset(self) -> None:
+        """
+        登録された全要素を削除し、ID発行カウンタを0に戻す。
+        """
         self.next_id = 0
+        self.id2elem.clear()
+        self.key2id.clear()
+
+    def clear(self) -> None:
+        """
+        登録された全要素を削除し、ID発行カウンタは0に戻らない。
+        """
         self.id2elem.clear()
         self.key2id.clear()
