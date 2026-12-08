@@ -139,6 +139,9 @@ class IdxDict:
         削除されたIDは再利用されない。
         """
         if by == "id":
+            if not isinstance(attr, int):
+                raise TypeError
+
             key, value = self.id2elem.pop(attr)
 
         elif by == "key":
