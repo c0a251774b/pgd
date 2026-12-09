@@ -14,7 +14,7 @@ class EventHandler:
 #イベントハンドラ
 class Event:
     def __init__(self):
-        self.handler: defaultdict[int, list] = defaultdict(list)
+        self.handler: defaultdict[int, list[EventHandler]] = defaultdict(list)
 
     #ハンドラに登録するデコレータ
     def on(self, event_type: int, **condition):

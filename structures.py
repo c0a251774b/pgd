@@ -207,3 +207,32 @@ class IdxDict:
         """
         self.id2elem.clear()
         self.key2id.clear()
+
+
+    class Looplst:
+        # 特殊メソッド
+        # ================================
+        def __init__(self, *args):
+            if not args:
+                raise ValueError
+
+            self.items = args
+            self.length = len(self.items)
+
+        def __len__(self):
+            return self.length
+
+        def __getitem__(self, index: int):
+            return self.items[index % self.length]
+
+        def __iter__(self):
+            while True:
+                yield from self.items
+        # ================================
+
+        def cycle(self, times=-1):
+                count = 0
+
+                while times == -1 or count < times:
+                    yield from self.items
+                    count += 1
