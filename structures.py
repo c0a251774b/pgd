@@ -209,7 +209,7 @@ class IdxDict:
         self.key2id.clear()
 
 
-    class Looplst:
+    class CycleList:
         # 特殊メソッド
         # ================================
         def __init__(self, *args):
