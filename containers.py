@@ -210,6 +210,10 @@ class IdxDict:
 
 
 class CycleList:
+    """
+    インデックスおよびイテレータがループするデータ構造を持ったオブジェクト
+    基本的にインスタンス生成後に値を変更することを想定していません
+    """
     # 特殊メソッド
     # ================================
     def __init__(self, *args):
@@ -230,9 +234,21 @@ class CycleList:
             yield from self.items
     # ================================
 
-    def cycle(self, times=-1):
-            count = 0
+    def cycle(self, times: int=-1) -> Iterator[Any]:
+        """
+        指定回数繰り返したイテレータを返すメソッド
+        Parameters
+        ----------
+        times : int
+            繰り返しの回数。-1で無限ループになる
 
-            while times == -1 or count < times:
-                yield from self.items
-                count += 1
+        Yield
+        -------
+        Any
+            登録された要素を順番に返す。
+        """
+        count = 0
+
+        while times == -1 or count < times:
+            yield from self.items
+            count += 1
