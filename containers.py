@@ -183,7 +183,7 @@ class IdxDict:
             byに"id"または"key"以外が指定された場合。
         """
         if by == "id":
-            if isinstance(attr, int):
+            if not isinstance(attr, int):
                 raise TypeError
 
             return attr in self.id2elem
@@ -209,30 +209,30 @@ class IdxDict:
         self.key2id.clear()
 
 
-    class CycleList:
-        # 特殊メソッド
-        # ================================
-        def __init__(self, *args):
-            if not args:
-                raise ValueError
+class CycleList:
+    # 特殊メソッド
+    # ================================
+    def __init__(self, *args):
+        if not args:
+            raise ValueError
 
-            self.items = args
-            self.length = len(self.items)
+        self.items = args
+        self.length = len(self.items)
 
-        def __len__(self):
-            return self.length
+    def __len__(self):
+        return self.length
 
-        def __getitem__(self, index: int):
-            return self.items[index % self.length]
+    def __getitem__(self, index: int):
+        return self.items[index % self.length]
 
-        def __iter__(self):
-            while True:
+    def __iter__(self):
+        while True:
+            yield from self.items
+    # ================================
+
+    def cycle(self, times=-1):
+            count = 0
+
+            while times == -1 or count < times:
                 yield from self.items
-        # ================================
-
-        def cycle(self, times=-1):
-                count = 0
-
-                while times == -1 or count < times:
-                    yield from self.items
-                    count += 1
+                count += 1
