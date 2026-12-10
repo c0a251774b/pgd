@@ -1,3 +1,4 @@
+from collections import defaultdict
 from collections.abc import Hashable, Iterator
 from typing import Any, Literal
 
@@ -252,3 +253,61 @@ class CycleList:
         while times == -1 or count < times:
             yield from self.items
             count += 1
+
+
+class MultiDict:
+    # 特殊メソッド
+    # =================================
+    def __init__(self):
+        self.data: dict[Hashable, list[Any]] = {}
+
+    def __len__(self) -> int:
+        return len(self.data)
+
+    def __contains__(self, key: Hashable) -> bool:
+        return key in self.data
+
+    def __setitem__(self, key: Hashable, value: Any):
+        valuelst = self.data.setdefault(key, [])
+
+        if any(value is item or value == item for item in valuelst):
+            raise ValueError
+
+        valuelst.append(value)
+
+    def __getitem__(self, key: Hashable) -> list[Any]:
+        return self.data[key][:]
+
+    def __delitem__(self, key: Hashable):
+        del self.data[key]
+
+    def __iter__(self) -> Iterator[Any]:
+        return iter(self.data)
+    # =================================
+
+    def clear(self):
+        self.data.clear()
+
+    def pop(self, key: Hashable) -> Any:
+        return self.data.pop(key)
+
+    def get(self, key: Hashable, default=None) -> list[Any] | Any:
+        value = self.data.get(key)
+        return value[:] if value is not None else default
+
+    def remove(self, key: Hashable, value: Any) -> Any:
+        valuelst = self.data[key]
+
+        for i, item in enumerate(valuelst):
+            if value is item or value == item:
+                result = valuelst.pop(i)
+
+                if not valuelst:
+                    del self.data[key]
+
+                return result
+
+        raise ValueError
+
+    def items(self) -> Iterator[tuple[Hashable, list[Any]]]:
+        return ((key, values[:]) for key, values in self.data.items())

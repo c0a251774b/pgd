@@ -5,11 +5,19 @@ from typing import Any
 
 import pygame as pg
 
+from containers import MultiDict
+
 
 @dataclass
 class EventHandler:
     func: Callable[[pg.event.Event], None]
     condition: dict[str, Any]
+
+    def __eq__(self, other):
+        if not isinstance(other, EventHandler):
+            return NotImplemented
+
+        return self.func is other.func and self.condition == other.condition
 
 #イベントハンドラ
 class Event:
