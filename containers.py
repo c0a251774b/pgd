@@ -1,4 +1,3 @@
-from collections import defaultdict
 from collections.abc import Hashable, Iterator
 from typing import Any, Literal
 

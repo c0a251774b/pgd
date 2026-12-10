@@ -22,7 +22,7 @@ class EventHandler:
 #イベントハンドラ
 class Event:
     def __init__(self):
-        self.handler: defaultdict[int, list[EventHandler]] = defaultdict(list)
+        self.handler: MultiDict = MultiDict()
 
     #ハンドラに登録するデコレータ
     def on(self, event_type: int, **condition):
@@ -40,13 +40,12 @@ class Event:
         登録する関数は、eventオブジェクトを受け取れる形にしてください
         """
         def decorator(func):
-            handlers = self.handler[event_type]
+            handler = EventHandler(func, condition)
 
-            #重複の削除
-            if any(handler.func is func for handler in handlers):
-                raise ValueError(f"{func.__name__}は既に登録されています。 イベントの種類:{event_type}")
-
-            handlers.append(EventHandler(func, condition))
+            try:
+                self.handler[event_type] = handler
+            except ValueError:
+                raise ValueError(f"{func.__name__}は既に登録されています。")
 
             return func
         return decorator
@@ -76,12 +75,9 @@ class Event:
         for func in funcs:
             for handler in handlerlst[:]: #ループ時にlistを弄るとインデックスがズレるため、コピーを使用
                 if handler.func is func:
-                    handlerlst.remove(handler)
+                    self.handler.remove(event_type, handler)
                     result.append(func)
                     break
-
-        if not handlerlst:
-            del self.handler[event_type]
 
         return result
 
@@ -95,5 +91,5 @@ class Event:
             発生したpygameのイベントオブジェクト。登録時に指定された条件と一致する関数のみ実行する。
         """
         for handler in self.handler.get(event.type, [])[:]:
-            if all(hasattr(event, name) and getattr(event, name, None) == value for name, value in handler.condition.items()):
+            if all(hasattr(event, name) and getattr(event, name) == value for name, value in handler.condition.items()):
                 handler.func(event)
