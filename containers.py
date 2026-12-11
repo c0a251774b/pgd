@@ -1,5 +1,4 @@
 from collections.abc import Hashable, Iterator
-from copy import deepcopy
 from typing import Any, Literal
 
 _MISSING = object()
@@ -235,18 +234,20 @@ class CycleList:
         if isinstance(index, slice):
             # ここ仕様が思いうかばなかったからAIに書かせた部分
             # ==================================
-            start = index.start
-            stop = index.stop
             step = index.step if index.step is not None else 1
 
             if step == 0:
                 raise ValueError
 
+            start = index.start
+
             if start is None:
                 start = 0 if step > 0 else self.length - 1
 
+            stop = index.stop
+
             if stop is None:
-                stop = self.length if step > 0 else -1
+                stop = start + (self.length if step > 0 else -self.length)
 
             return [self.items[i % self.length] for i in range(start, stop, step)]
             # ==================================
@@ -290,7 +291,6 @@ class MultiDict:
     """
     1つのキーに対して、複数の値を登録できるオブジェクト
     キーの重複不可、値の重複不可
-    get及び__getitem__ではdeepcopyを返す。
     """
     # 特殊メソッド
     # =================================
@@ -312,7 +312,7 @@ class MultiDict:
         valuelst.append(value)
 
     def __getitem__(self, key: Hashable) -> list[Any]:
-        return deepcopy(self.data[key])
+        return self.data[key][:]
 
     def __delitem__(self, key: Hashable):
         del self.data[key]
@@ -344,7 +344,7 @@ class MultiDict:
 
     def get(self, key: Hashable, default: Any = None) -> list[Any] | Any:
         """
-        要素を取得するメソッド。なお返されるのはdeepcopyである。
+        要素を取得するメソッド
         Parameters
         ----------
         key: Hashable
@@ -362,7 +362,7 @@ class MultiDict:
             keyが存在しなかった場合、引数で設定されたdefaultを返す。defaultのデフォルト値はNone
         """
         value = self.data.get(key)
-        return deepcopy(value) if value is not None else default
+        return value[:] if value is not None else default
 
     def remove(self, key: Hashable, value: Any) -> Any:
         """
@@ -409,6 +409,24 @@ class MultiDict:
         return ((key, values[:]) for key, values in self.data.items())
 
     def has(self, key: Hashable, value: Any = _MISSING) -> bool:
+        """
+        指定した要素が存在するかをbool値で返すメソッド
+        Parameters
+        ----------
+        key: Hashable
+            検索するkey
+
+        value: Any
+            検索する要素
+
+        Return
+        -------
+        指定した要素が存在していた True
+        指定した要素が存在していなかった False
+
+        keyだけを検索する場合はkeyのみ引数に、valueまで含めて検索する場合は第2引数に要素を入れてください
+        """
+
         if value is _MISSING:
             return key in self.data
 

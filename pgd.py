@@ -12,7 +12,7 @@ class EventHandler:
     func: Callable[[pg.event.Event], None]
     condition: dict[str, Any]
 
-    def __eq__(self, other):
+    def __eq__(self, other: object) -> bool:
         if not isinstance(other, EventHandler):
             return NotImplemented
 
@@ -44,7 +44,7 @@ class Event:
             try:
                 self.handler[event_type] = handler
             except ValueError:
-                raise ValueError(f"{func.__name__}は既に登録されています。")
+                raise ValueError(f"{func.__name__}は同じ条件で既に登録されています。")
 
             return func
         return decorator
