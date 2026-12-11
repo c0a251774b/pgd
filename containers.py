@@ -214,6 +214,7 @@ class CycleList:
     """
     インデックスおよびイテレータがループするデータ構造を持ったオブジェクト
     基本的にインスタンス生成後に値を変更することを想定していません
+    また、__getitem__では、スライスを受け付ける仕様にしていません
     """
     # 特殊メソッド
     # ================================
@@ -231,28 +232,28 @@ class CycleList:
         if isinstance(index, int):
             return self.items[index % self.length]
 
-        if isinstance(index, slice):
-            # ここ仕様が思いうかばなかったからAIに書かせた部分
-            # ==================================
-            step = index.step if index.step is not None else 1
+        # スライスはいったん受け付けない方向性にしました
+        # if isinstance(index, slice):
+            # # ==================================
+            # step = index.step if index.step is not None else 1
 
-            if step == 0:
-                raise ValueError
+            # if step == 0:
+            #     raise ValueError
 
-            start = index.start
+            # start = index.start
 
-            if start is None:
-                start = 0 if step > 0 else self.length - 1
+            # if start is None:
+            #     start = 0 if step > 0 else self.length - 1
 
-            stop = index.stop
+            # stop = index.stop
 
-            if stop is None:
-                stop = start + (self.length if step > 0 else -self.length)
+            # if stop is None:
+            #     stop = start + (self.length if step > 0 else -self.length)
 
-            return [self.items[i % self.length] for i in range(start, stop, step)]
-            # ==================================
+            # return [self.items[i % self.length] for i in range(start, stop, step)]
+            # # ==================================
 
-        raise TypeError("Index must be an integer or slice")
+        raise TypeError("Index must be an integer")
 
     def __iter__(self):
         while True:

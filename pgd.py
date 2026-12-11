@@ -50,7 +50,7 @@ class Event:
         return decorator
 
     #ハンドラから関数を削除するメソッド
-    def off(self, event_type: int, func, **condition) -> list | None:
+    def off(self, event_type: int, func, **condition) -> EventHandler | None:
         """
         イベントと紐づいている関数を削除するメソッド
         引数
