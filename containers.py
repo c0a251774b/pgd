@@ -1,4 +1,5 @@
 from collections.abc import Hashable, Iterator
+from copy import deepcopy
 from typing import Any, Literal
 
 
@@ -96,7 +97,7 @@ class IdxDict:
             指定されたIDまたはキーが存在しない場合。
         """
         if by == "id":
-            if not isinstance(attr, int):
+            if type(attr) is not int:
                 raise TypeError
 
             itemid = attr
@@ -143,7 +144,7 @@ class IdxDict:
         削除されたIDは再利用されない。
         """
         if by == "id":
-            if not isinstance(attr, int):
+            if type(attr) is not int:
                 raise TypeError
 
             key, value = self.id2elem.pop(attr)
@@ -183,7 +184,7 @@ class IdxDict:
             byに"id"または"key"以外が指定された場合。
         """
         if by == "id":
-            if not isinstance(attr, int):
+            if type(attr) is not int:
                 raise TypeError
 
             return attr in self.id2elem
@@ -226,8 +227,21 @@ class CycleList:
     def __len__(self):
         return self.length
 
-    def __getitem__(self, index: int):
-        return self.items[index % self.length]
+    def __getitem__(self, index: int | slice):
+        if isinstance(index, int):
+            return self.items[index % self.length]
+
+        if isinstance(index, slice):
+            if index.step == 0:
+                raise ValueError
+
+            start = index.start if index.start is not None else 0
+            stop = index.stop if index.stop is not None else self.length
+            step = index.step if index.step is not None else 1
+
+            return [self.items[i % self.length] for i in range(start, stop, step)]
+
+        raise TypeError
 
     def __iter__(self):
         while True:
@@ -246,7 +260,15 @@ class CycleList:
         -------
         Any
             登録された要素を順番に返す。
+
+        Exception
+        -------
+        ValueError
+            利用できる値(-1<=timesを満たす整数)でない場合
         """
+        if times < -1:
+            raise ValueError
+
         count = 0
 
         while times == -1 or count < times:
@@ -255,6 +277,10 @@ class CycleList:
 
 
 class MultiDict:
+    """
+    1つのキーに対して、複数の値を登録できるオブジェクト
+    キーの重複不可、値の重複不可
+    """
     # 特殊メソッド
     # =================================
     def __init__(self):
@@ -275,7 +301,7 @@ class MultiDict:
         valuelst.append(value)
 
     def __getitem__(self, key: Hashable) -> list[Any]:
-        return self.data[key][:]
+        return deepcopy(self.data[key])
 
     def __delitem__(self, key: Hashable):
         del self.data[key]
@@ -285,16 +311,69 @@ class MultiDict:
     # =================================
 
     def clear(self):
+        """
+        全ての要素を削除するメソッド
+        """
         self.data.clear()
 
     def pop(self, key: Hashable) -> Any:
+        """
+        要素を取り出して削除するメソッド
+        Parameters
+        ----------
+        key : Hashable
+            要素のkey
+
+        return
+        -------
+        Any
+            削除した要素
+        """
         return self.data.pop(key)
 
-    def get(self, key: Hashable, default=None) -> list[Any] | Any:
+    def get(self, key: Hashable, default: Any = None) -> list[Any] | Any:
+        """
+        要素を取得するメソッド
+        Parameters
+        ----------
+        key: Hashable
+            要素のkey
+
+        default: Any
+            keyが存在しなかった場合に返す値
+
+        return
+        -------
+        list[Any]
+            keyが存在する場合、そのkeyに対応する要素を返す
+
+        Any
+            keyが存在しなかった場合、引数で設定されたdefaultを返す。defaultのデフォルト値はNone
+        """
         value = self.data.get(key)
-        return value[:] if value is not None else default
+        return deepcopy(value) if value is not None else default
 
     def remove(self, key: Hashable, value: Any) -> Any:
+        """
+        指定したkeyの指定した要素を削除
+        Parameters
+        ----------
+        key: Hashable
+            削除する要素のkey
+
+        value: Any
+            削除する要素
+
+        Return
+        -------
+        Any
+            消した要素を返す
+
+        Exception
+        -------
+        ValueError
+            指定した要素が存在しない場合
+        """
         valuelst = self.data[key]
 
         for i, item in enumerate(valuelst):
@@ -309,4 +388,11 @@ class MultiDict:
         raise ValueError
 
     def items(self) -> Iterator[tuple[Hashable, list[Any]]]:
+        """
+        keyとvalueが順番に帰ってくるイテレータを返すメソッド
+        Return
+        -------
+        Iterator[tuple[Hashable, list[Any]]]:
+            登録された要素を順番に返すイテレータ
+        """
         return ((key, values[:]) for key, values in self.data.items())
