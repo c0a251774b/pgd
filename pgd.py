@@ -86,6 +86,6 @@ class Event:
         event: pg.event.Event
             発生したpygameのイベントオブジェクト。登録時に指定された条件と一致する関数のみ実行する。
         """
-        for handler in self.handler.get(event.type, [])[:]:
+        for handler in self.handler.get(event.type, []):
             if all(hasattr(event, name) and getattr(event, name) == value for name, value in handler.condition.items()):
                 handler.func(event)

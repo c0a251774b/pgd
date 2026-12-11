@@ -278,7 +278,7 @@ class CycleList:
         ValueError
             利用できる値(-1<=timesを満たす整数)でない場合
         """
-        if times < -1:
+        if type(times) is not int or times < -1:
             raise ValueError
 
         count = 0

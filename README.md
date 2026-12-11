@@ -1,58 +1,23 @@
-## 環境構築
-
-### 動作環境
-
-- OS: Windows 11
-- Python: 3.12.7
-
-### 1. リポジトリのクローン
-
-```bash
-git clone <repository-url>
-cd <repository-name>
-```
-
-### 2. 仮想環境の作成
-
-```bash
-python -m venv .venv
-```
-
-### 3. 仮想環境の有効化
-
-```bash
-.venv\Scripts\activate
-```
-
-### 4. 依存ライブラリのインストール
-
-`requirements.txt` に記載されたライブラリをインストールします。
-
-```bash
-pip install -r requirements.txt
-```
-
-### 5. 環境の確認
-
-```bash
-python --version
-pip list
-```
-
-以上で環境構築は完了です。
-
-
 # Python Utility Classes
 
 Pythonでの開発を補助するユーティリティクラスをまとめたリポジトリです。
 
-現在、以下の機能を実装しています。
+標準機能だけでは少し扱いにくいデータ管理や、Pygameのイベント処理などを簡潔に記述できるようにすることを目的としています。
 
-- **IdxDict**：キーとは別に一意なIDを付与して要素を管理するクラス
-- **CycleList**：要素を繰り返し取得できる循環リスト
-- **Event**：Pygameのイベントを関数に紐づけて管理するイベントハンドラ
+## Features
+
+現在、以下のクラスを実装しています。
+
+| クラス | 概要 |
+|---|---|
+| `IdxDict` | キーとは別に一意なIDを付与して要素を管理する辞書 |
+| `CycleList` | インデックスやイテレーションで要素を循環して取得できるリスト |
+| `MultiDict` | 1つのキーに複数の値を登録できる辞書 |
+| `Event` | Pygameのイベントと関数を紐づけて管理するイベントハンドラ |
 
 ---
+
+# 1. 環境構築
 
 ## 動作環境
 
@@ -62,51 +27,112 @@ Pythonでの開発を補助するユーティリティクラスをまとめた�
 | Python | 3.12.7 |
 | pygame | 2.6.1 |
 
-## インストール
+## 1.1 リポジトリのクローン
 
-本リポジトリを使用するには、Python 3.12.7が必要です。
-
-Pygameを使用する場合は、以下のコマンドでインストールしてください。
+Gitを使用してリポジトリをクローンします。
 
 ```bash
-pip install pygame==2.6.1
+git clone https://github.com/c0a251774b/pgd.git
+cd pgd
 ```
 
-なお、`IdxDict` および `CycleList` はPython標準機能のみで動作するため、追加ライブラリは必要ありません。
+## 1.2 仮想環境の作成
+
+Pythonの仮想環境を作成します。
+
+```bash
+python -m venv .venv
+```
+
+## 1.3 仮想環境の有効化
+
+Windowsの場合：
+
+```powershell
+.venv\Scripts\activate
+```
+
+macOS / Linuxの場合：
+
+```bash
+source .venv/bin/activate
+```
+
+仮想環境が有効になると、ターミナルの先頭に `(.venv)` と表示されます。
+
+## 1.4 依存ライブラリのインストール
+
+以下のコマンドで必要なライブラリをインストールします。
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+`requirements.txt` には、Pygameが含まれています。
+
+## 1.5 インストールの確認
+
+```bash
+python --version
+python -m pip list
+```
+
+Pygameが正しくインストールされているか確認する場合：
+
+```bash
+python -c "import pygame; print(pygame.version.ver)"
+```
+
+以上で環境構築は完了です。
 
 ---
 
-# 1. IdxDict
+# 2. プロジェクト構成
+
+```text
+pgd/
+├── containers.py    # IdxDict、CycleList、MultiDict
+├── pgd.py           # Event、EventHandler
+├── requirements.txt # 依存ライブラリ
+└── README.md
+```
+
+データ構造に関するクラスは `containers.py`、イベント処理に関するクラスは `pgd.py` に定義されています。
+
+---
+
+# 3. IdxDict
 
 ## 概要
 
 `IdxDict` は、通常の辞書とは異なり、キーとは別に一意なIDを付与して要素を管理するクラスです。
 
-各要素は **ID・キー・値** の3つの情報で管理され、IDまたはキーのどちらからでも要素を取得・削除できます。
+各要素は以下の3つの情報で管理されます。
 
-キーが既に登録されている場合は既存のIDを維持したまま値を更新します。
+- ID
+- キー
+- 値
 
-## 主な機能
+IDまたはキーのどちらからでも要素を取得・削除できます。
+
+また、既に登録されているキーを指定した場合は、新しい要素を作成せず、既存の値を更新します。
+
+## 主なメソッド
 
 | メソッド | 説明 |
 |---|---|
 | `set(key, value)` | 要素の追加・更新 |
 | `get(attr, by)` | IDまたはキーによる要素の取得 |
 | `delete(attr, by)` | IDまたはキーによる要素の削除 |
-| `has(attr, by)` | IDまたはキーによる要素の存在確認 |
+| `has(attr, by)` | IDまたはキーによる存在確認 |
+| `clear()` | 全要素を削除する |
 | `reset()` | 全要素を削除し、IDを0に戻す |
-| `clear()` | 全要素を削除する（IDカウンタは維持） |
-
-その他、以下の特殊メソッドに対応しています。
-
-- `len()`：登録されている要素数を取得
-- `iter()`：登録されている要素を順番に取得
-- `repr()`：登録されている要素を文字列として表示
 
 ## 使用例
 
 ```python
-from idxdict import IdxDict
+from containers import IdxDict
 
 data = IdxDict()
 
@@ -114,10 +140,14 @@ data = IdxDict()
 id1 = data.set("apple", 100)
 id2 = data.set("banana", 200)
 
-# 要素の取得
+print(id1)  # 0
+print(id2)  # 1
+
+# IDによる取得
 print(data.get(id1, by="id"))
 # (0, 'apple', 100)
 
+# キーによる取得
 print(data.get("banana", by="key"))
 # (1, 'banana', 200)
 
@@ -145,49 +175,47 @@ for item_id, key, value in data:
     print(item_id, key, value)
 ```
 
-## IDの管理について
+## IDの管理
 
 IDは要素を新規登録する際に自動で発行されます。
 
-- 新しい要素には `next_id` の値が割り当てられる。
-- 既存のキーを指定して更新した場合、IDは変更されない。
-- 要素を削除しても、そのIDは再利用されない。
-- `clear()` はIDカウンタを維持する。
-- `reset()` はIDカウンタを0に戻す。
+- 新しい要素には `next_id` の値が割り当てられます。
+- 既存のキーを指定して値を更新した場合、IDは変更されません。
+- 要素を削除しても、そのIDは再利用されません。
+- `clear()` はIDの発行カウンタを維持します。
+- `reset()` はIDの発行カウンタを0に戻します。
 
 ---
 
-# 2. CycleList
+# 4. CycleList
 
 ## 概要
 
-`CycleList` は、登録された要素を繰り返し取得できる循環リストです。
+`CycleList` は、登録された要素を循環して取得できるリストです。
 
-通常のリストとは異なり、インデックスが要素数を超えた場合でも、先頭に戻って要素を取得できます。
+通常のリストでは、存在する範囲を超えたインデックスを指定すると `IndexError` が発生します。
 
-`CycleList` は `IdxDict` クラスの内部クラスとして定義されています。
+一方、`CycleList` ではインデックスが要素数を超えても、先頭に戻って要素を取得できます。
 
-そのため、以下のようにインスタンスを生成します。
+負のインデックスにも対応しています。
 
-```python
-cycle = IdxDict.CycleList(1, 2, 3)
-```
+なお、`CycleList` はインスタンス生成後に要素を変更することを想定していません。
 
 ## 主な機能
 
-| メソッド | 説明 |
+| 機能 | 説明 |
 |---|---|
 | `len()` | 要素数を取得 |
-| `getitem` | インデックスを指定して要素を取得 |
+| `getitem` | インデックスによる要素の取得 |
 | `iter()` | 要素を無限に繰り返し取得 |
-| `cycle(times)` | 指定した回数だけ要素を繰り返し取得 |
+| `cycle(times)` | 指定回数だけ要素を繰り返し取得 |
+
+**スライスには対応していません。** 要素の取得は整数インデックスで行います。
 
 ## 使用例
 
 ```python
-from idxdict import IdxDict
-
-CycleList = IdxDict.CycleList
+from containers import CycleList
 
 cycle = CycleList("A", "B", "C")
 
@@ -195,26 +223,26 @@ cycle = CycleList("A", "B", "C")
 print(len(cycle))
 # 3
 
-# インデックスによる取得
+# 通常のインデックス
 print(cycle[0])
 # A
 
+print(cycle[1])
+# B
+
+# 要素数を超えるインデックス
 print(cycle[3])
 # A
 
 print(cycle[4])
 # B
 
-# 指定回数だけ繰り返す
-for item in cycle.cycle(2):
-    print(item)
+# 負のインデックス
+print(cycle[-1])
+# C
 
-# A
+print(cycle[-2])
 # B
-# C
-# A
-# B
-# C
 ```
 
 ## 無限イテレーション
@@ -230,48 +258,171 @@ for item in cycle:
 
 この場合、ループは終了しません。
 
-必要に応じて `break` などでループを終了してください。
+必要に応じて `break` などを使用してループを終了してください。
 
-## cycle() の引数
+## cycle() メソッド
 
-`cycle(times)` では繰り返し回数を指定できます。
+`cycle(times)` を使用すると、指定した回数だけ要素を繰り返し取得できます。
 
-- `times = 2`：2回繰り返す
-- `times = 3`：3回繰り返す
-- `times = -1`：無限に繰り返す
-- `times = 0`：何も出力しない
+```python
+cycle = CycleList("A", "B", "C")
+
+for item in cycle.cycle(2):
+    print(item)
+```
+
+出力：
+
+```text
+A
+B
+C
+A
+B
+C
+```
+
+### 引数
+
+| `times` | 動作 |
+|---|---|
+| `2` | 2回繰り返す |
+| `3` | 3回繰り返す |
+| `1` | 1回繰り返す |
+| `0` | 何も出力しない |
+| `-1` | 無限に繰り返す |
 
 引数を省略した場合は `-1` が指定され、無限に繰り返します。
 
+`times` には整数を指定してください。`-1` より小さい値は指定できません。
+
 ---
 
-# 3. Event
+# 5. MultiDict
 
 ## 概要
 
-`Event` は、Pygameのイベントと任意の関数を紐づけて管理するイベントハンドラクラスです。
+`MultiDict` は、1つのキーに対して複数の値を登録できる辞書です。
 
-デコレータを使用してイベントに対応する関数を登録でき、イベント発生時には登録された条件に一致する関数だけを実行します。
+通常の辞書では、同じキーに値を登録すると以前の値が上書きされます。
 
-Pygame標準のイベント処理を整理し、イベントごとの処理を管理しやすくすることを目的としています。
+`MultiDict` では、同じキーに複数の値を保持できます。
 
-## 主な機能
+また、同じキーに対して同一の値を重複して登録することはできません。
+
+## 主なメソッド
+
+| メソッド | 説明 |
+|---|---|
+| `dict[key] = value` | キーに値を追加 |
+| `dict[key]` | キーに登録された値のリストを取得 |
+| `get(key, default)` | キーに対応する値を取得 |
+| `remove(key, value)` | 指定した値を削除 |
+| `pop(key)` | キーと登録された値をまとめて削除 |
+| `has(key, value)` | キーまたは値の存在確認 |
+| `items()` | キーと値のリストを順番に取得 |
+
+## 使用例
+
+```python
+from containers import MultiDict
+
+data = MultiDict()
+
+# 値の登録
+data["fruit"] = "apple"
+data["fruit"] = "banana"
+data["fruit"] = "orange"
+
+# 同じキーに複数の値を保持
+print(data["fruit"])
+# ['apple', 'banana', 'orange']
+
+# 値の取得
+print(data.get("fruit"))
+# ['apple', 'banana', 'orange']
+
+# キーの存在確認
+print(data.has("fruit"))
+# True
+
+# 値の存在確認
+print(data.has("fruit", "apple"))
+# True
+
+# 値の削除
+data.remove("fruit", "banana")
+
+print(data["fruit"])
+# ['apple', 'orange']
+
+# キーと値の一覧
+for key, values in data.items():
+    print(key, values)
+```
+
+## 重複登録について
+
+同じキーに同一の値を登録しようとすると、`ValueError` が発生します。
+
+```python
+data = MultiDict()
+
+data["fruit"] = "apple"
+data["fruit"] = "apple"  # ValueError
+```
+
+## リストのコピーについて
+
+`MultiDict` の `__getitem__()` や `get()` は、内部で保持しているリストそのものではなく、浅いコピーを返します。
+
+そのため、取得したリストを変更しても、`MultiDict` 内部のリスト構造には影響しません。
+
+```python
+data = MultiDict()
+
+data["number"] = 1
+data["number"] = 2
+
+values = data["number"]
+values.append(3)
+
+print(values)
+# [1, 2, 3]
+
+print(data["number"])
+# [1, 2]
+```
+
+ただし、浅いコピーであるため、リストに格納されているオブジェクト自体は共有されます。
+
+---
+
+# 6. Event
+
+## 概要
+
+`Event` は、Pygameのイベントと任意の関数を紐づけて管理するイベントハンドラです。
+
+デコレータを使用してイベントに対応する関数を登録できます。
+
+また、イベントが持つ属性を条件として指定することで、条件に一致した場合のみ関数を実行できます。
+
+## 主なメソッド
 
 | メソッド | 説明 |
 |---|---|
 | `on(event_type, **condition)` | イベントハンドラを登録するデコレータ |
-| `off(event_type, *funcs)` | 登録済みのイベントハンドラを削除 |
+| `off(event_type, func, **condition)` | 登録済みのイベントハンドラを削除 |
 | `execute(event)` | イベントに対応するハンドラを実行 |
 
-## 使用例
-
-### 1. イベントハンドラの登録
+## 6.1 イベントハンドラの登録
 
 `on()` デコレータを使用して、イベントに対応する関数を登録します。
 
 ```python
 import pygame as pg
-from event import Event
+from pgd import Event
 
 event_handler = Event()
 
@@ -285,9 +436,9 @@ def jump(event):
     print("Jump!")
 ```
 
-`on()` の引数にはイベントの種類を指定します。
+`on()` の最初の引数にはイベントの種類を指定します。
 
-また、キーワード引数を指定することで、イベントが持つ属性に応じた実行条件を設定できます。
+キーワード引数を指定すると、イベントが持つ属性に応じた実行条件を設定できます。
 
 例えば、
 
@@ -299,46 +450,71 @@ def jump(event):
 
 の場合、`KEYDOWN` イベントのうち、スペースキーが押された場合のみ関数が実行されます。
 
-### 2. イベントの実行
+## 6.2 イベントの実行
 
 Pygameのイベントループ内で `execute()` を呼び出します。
 
 ```python
-while True:
+import pygame as pg
+from pgd import Event
+
+pg.init()
+
+screen = pg.display.set_mode((640, 480))
+event_handler = Event()
+
+@event_handler.on(pg.QUIT)
+def quit_game(event):
+    pg.quit()
+    raise SystemExit
+
+@event_handler.on(pg.KEYDOWN, key=pg.K_SPACE)
+def jump(event):
+    print("Jump!")
+
+running = True
+
+while running:
     for event in pg.event.get():
         event_handler.execute(event)
 
     # その他のゲーム処理
+    pg.display.flip()
 ```
 
-発生したイベントに対応するハンドラが検索され、条件に一致する関数が実行されます。
+発生したイベントに対応するハンドラが検索され、指定された条件に一致する関数が実行されます。
 
-### 3. イベントハンドラの削除
+## 6.3 イベントハンドラの削除
 
 `off()` を使用すると、登録したイベントハンドラを削除できます。
 
 ```python
+import pygame as pg
+from pgd import Event
+
+event_handler = Event()
+
 def jump(event):
     print("Jump!")
 
+# ハンドラの登録
 event_handler.on(pg.KEYDOWN, key=pg.K_SPACE)(jump)
 
 # ハンドラの削除
-removed = event_handler.off(pg.KEYDOWN, jump)
-
-print(removed)
-# [<function jump at ...>]
+removed = event_handler.off(
+    pg.KEYDOWN,
+    jump,
+    key=pg.K_SPACE
+)
 ```
 
-複数の関数を同時に削除することもできます。
+削除対象は、イベントの種類・登録した関数・登録時の条件によって指定します。
 
-```python
-event_handler.off(pg.KEYDOWN, jump, attack)
-```
+該当するハンドラが存在しない場合は `None` が返されます。
 
-削除に成功した関数はリストとして返されます。
+削除に成功した場合は、削除された `EventHandler` が返されます。
 
-### 4. 条件の指定
+## 6.4 条件の指定
 
 イベントが持つ属性を条件として指定できます。
 
@@ -367,16 +543,34 @@ def click_position(event):
 
 指定したすべての条件が一致した場合に関数が実行されます。
 
-## イベント処理中の登録・削除について
+## 6.5 イベント処理中の登録・削除について
 
-`execute()` は、イベント処理開始時点のハンドラ一覧をコピーして使用します。
+`execute()` は、イベント処理開始時点のハンドラ一覧のコピーを使用します。
 
-そのため、イベント処理中にハンドラの登録・削除が行われた場合、変更は次回以降のイベント処理から反映されます。
+そのため、イベント処理中にハンドラの登録・削除が行われても、現在処理中のハンドラ一覧には影響しません。
+
+変更は次回以降のイベント処理から反映されます。
 
 これにより、イベント処理中にリストが変更されることによる予期しない動作を防いでいます。
 
 ---
 
-# ライセンス
+# 7. 例外について
 
-ライセンスについては、必要に応じて別途設定してください。
+各クラスでは、不正な操作や重複登録などが発生した場合に例外を送出します。
+
+| クラス | 例外 | 発生する状況 |
+|---|---|---|
+| `IdxDict` | `KeyError` | 存在しないIDまたはキーを指定した場合 |
+| `IdxDict` | `TypeError` | IDによる検索・削除などで不適切な型を指定した場合 |
+| `CycleList` | `ValueError` | 要素を指定せずに生成した場合、または不正な繰り返し回数を指定した場合 |
+| `CycleList` | `TypeError` | 整数以外のインデックスを指定した場合 |
+| `MultiDict` | `ValueError` | 同じキーに同一の値を重複登録した場合 |
+| `MultiDict` | `KeyError` | 存在しないキーを指定した場合 |
+| `Event` | `ValueError` | 同じイベント・条件でハンドラを重複登録した場合 |
+
+---
+
+# License
+
+ライセンスについては、リポジトリ内のライセンスファイルを確認してください。
