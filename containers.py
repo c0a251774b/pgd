@@ -2,6 +2,7 @@ from collections.abc import Hashable, Iterator
 from copy import deepcopy
 from typing import Any, Literal
 
+_MISSING = object()
 
 class IdxDict:
     """
@@ -406,3 +407,9 @@ class MultiDict:
             登録された要素を順番に返すイテレータ
         """
         return ((key, values[:]) for key, values in self.data.items())
+
+    def has(self, key: Hashable, value: Any = _MISSING) -> bool:
+        if value is _MISSING:
+            return key in self.data
+
+        return key in self.data and value in self.data[key]

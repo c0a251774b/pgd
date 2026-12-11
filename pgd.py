@@ -50,35 +50,32 @@ class Event:
         return decorator
 
     #ハンドラから関数を削除するメソッド
-    def off(self, event_type: int, *funcs) -> list:
+    def off(self, event_type: int, func, **condition) -> list | None:
         """
         イベントと紐づいている関数を削除するメソッド
         引数
         event_type: int
-            対象とするイベントの種類。(pygame.QUITなど)
+            対象とするイベントの種類(pygame.QUITなど)
 
-        *funcs:
-            削除したい関数。複数受け取りが可能
+        func:
+            削除したい関数
+
+        condition:
+            削除したい関数の条件
 
         戻り値
-        　　　　削除した関数のリスト
+            削除成功時：削除したハンドラのリスト
+            削除対象が存在しない場合：None
 
         イベントの実行中に登録・削除を行った場合、変更は次回以降のイベント処理から反映されます。
         """
-        handlerlst = self.handler.get(event_type)
-        result = []
+        delitem = EventHandler(func, condition)
 
-        if handlerlst is None:
-            return result
+        if not self.handler.has(event_type, delitem):
+            return None
 
-        for func in funcs:
-            for handler in handlerlst[:]: #ループ時にlistを弄るとインデックスがズレるため、コピーを使用
-                if handler.func is func:
-                    self.handler.remove(event_type, handler)
-                    result.append(func)
-                    break
+        return self.handler.remove(event_type, delitem)
 
-        return result
 
     #イベントが起こった際、持っている関数を実行する関数
     def execute(self, event: pg.event.Event):
