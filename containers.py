@@ -232,16 +232,25 @@ class CycleList:
             return self.items[index % self.length]
 
         if isinstance(index, slice):
-            if index.step == 0:
-                raise ValueError
-
-            start = index.start if index.start is not None else 0
-            stop = index.stop if index.stop is not None else self.length
+            # ここ仕様が思いうかばなかったからAIに書かせた部分
+            # ==================================
+            start = index.start
+            stop = index.stop
             step = index.step if index.step is not None else 1
 
-            return [self.items[i % self.length] for i in range(start, stop, step)]
+            if step == 0:
+                raise ValueError
 
-        raise TypeError
+            if start is None:
+                start = 0 if step > 0 else self.length - 1
+
+            if stop is None:
+                stop = self.length if step > 0 else -1
+
+            return [self.items[i % self.length] for i in range(start, stop, step)]
+            # ==================================
+
+        raise TypeError("Index must be an integer or slice")
 
     def __iter__(self):
         while True:
@@ -280,6 +289,7 @@ class MultiDict:
     """
     1つのキーに対して、複数の値を登録できるオブジェクト
     キーの重複不可、値の重複不可
+    get及び__getitem__ではdeepcopyを返す。
     """
     # 特殊メソッド
     # =================================
@@ -333,7 +343,7 @@ class MultiDict:
 
     def get(self, key: Hashable, default: Any = None) -> list[Any] | Any:
         """
-        要素を取得するメソッド
+        要素を取得するメソッド。なお返されるのはdeepcopyである。
         Parameters
         ----------
         key: Hashable
