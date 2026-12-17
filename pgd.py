@@ -1,10 +1,11 @@
+from ast import While
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
 import pygame as pg
 
-from containers import MultiDict
+from containers import CycleList, MultiDict
 
 
 @dataclass
@@ -89,3 +90,22 @@ class Event:
         for handler in self.handler.get(event.type, []):
             if all(hasattr(event, name) and getattr(event, name) == value for name, value in handler.condition.items()):
                 handler.func(event)
+
+
+class Animation:
+    def __init__(self, frames: CycleList, fps: float):
+        self.frames = frames
+
+        self.interval = 1 / fps
+        self.frame_idx = 0
+        self.elapsed = 0.0
+
+    def update(self, dt: float):
+        self.elapsed += dt
+
+        while self.elapsed >= self.interval:
+            self.elapsed -= self.interval
+            self.frame_idx += 1
+
+    def get_img(self):
+        return self.frames[self.frame_idx]

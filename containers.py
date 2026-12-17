@@ -228,7 +228,7 @@ class CycleList:
     def __len__(self):
         return self.length
 
-    def __getitem__(self, index: int | slice):
+    def __getitem__(self, index: int):
         if isinstance(index, int):
             return self.items[index % self.length]
 
