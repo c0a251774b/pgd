@@ -1,4 +1,3 @@
-from ast import While
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -93,6 +92,9 @@ class Event:
 
 
 class Animation:
+    """
+    経過時間に応じて、画像を順番に切り替えるアニメーションを管理するクラス。
+    """
     def __init__(self, frames: CycleList, fps: float):
         self.frames = frames
 
@@ -101,6 +103,24 @@ class Animation:
         self.elapsed = 0.0
 
     def update(self, dt: float):
+        """
+        経過時間を加算し、必要に応じてフレームを進める。
+
+        Parameters
+        ----------
+        dt : float
+            前回の更新からの経過時間（秒）。
+
+        Notes
+        -----
+        経過時間が1フレーム分の時間（interval）以上になった場合、
+        frame_idxを加算して次のフレームに進む。
+
+        フレームの切り替えが複数回必要な場合にも対応するため、
+        while文によって繰り返し処理を行う。
+
+        余った経過時間は次回の更新に引き継がれる。
+        """
         self.elapsed += dt
 
         while self.elapsed >= self.interval:
@@ -108,4 +128,17 @@ class Animation:
             self.frame_idx += 1
 
     def get_img(self):
+        """
+        現在のフレームに対応する画像を取得する。
+
+        Returns
+        -------
+        pg.Surface
+            現在表示する画像。
+
+        Notes
+        -----
+        CycleListのインデックスは循環するため、
+        frame_idxが画像数を超えても正常に画像を取得できる。
+        """
         return self.frames[self.frame_idx]
