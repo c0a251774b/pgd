@@ -109,7 +109,7 @@ class Animation:
         Parameters
         ----------
         dt : float
-            前回の更新からの経過時間（秒）。
+            前回の更新からの経過時間（秒）。 dt = clock.tick(60) / 1000を使って取得したものを渡してください
 
         Notes
         -----
