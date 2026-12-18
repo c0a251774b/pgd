@@ -98,6 +98,9 @@ class Animation:
     def __init__(self, frames: CycleList, fps: float):
         self.frames = frames
 
+        if fps <= 0:
+            raise ValueError
+
         self.interval = 1 / fps
         self.frame_idx = 0
         self.elapsed = 0.0
@@ -105,11 +108,6 @@ class Animation:
     def update(self):
         """
         経過時間を加算し、必要に応じてフレームを進める。
-
-        Parameters
-        ----------
-        dt : float
-            前回の更新からの経過時間（秒）。 dt = clock.tick(60) / 1000を使って取得したものを渡してください
 
         Notes
         -----
@@ -120,6 +118,7 @@ class Animation:
         while文によって繰り返し処理を行う。
 
         余った経過時間は次回の更新に引き継がれる。
+        なお、経過時間はTiemから取得される
         """
         self.elapsed += Time.dt
 
@@ -163,9 +162,34 @@ class Game:
         self.clock = pg.time.Clock()
         self.fps = fps
 
+        self.events = None
+        self.running = True
+
+    def __call__(self, events: Event|None = None):
+        self.events = events
+        return self
+
+    def __enter__(self):
+        self.update()
+
+        if self.events is not None:
+            for pg_event in pg.event.get():
+                self.events.execute(pg_event)
+
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        if exc_type is None:
+            self.flip()
+
+        return False
+
     def update(self):
         dt = self.clock.tick(self.fps) / 1000
         Time._update(dt)
 
     def flip(self):
         pg.display.flip()
+
+    def quit(self):
+        pg.quit()
