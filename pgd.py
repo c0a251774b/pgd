@@ -102,7 +102,7 @@ class Animation:
         self.frame_idx = 0
         self.elapsed = 0.0
 
-    def update(self, dt: float):
+    def update(self):
         """
         経過時間を加算し、必要に応じてフレームを進める。
 
@@ -121,7 +121,7 @@ class Animation:
 
         余った経過時間は次回の更新に引き継がれる。
         """
-        self.elapsed += dt
+        self.elapsed += Time.dt
 
         while self.elapsed >= self.interval:
             self.elapsed -= self.interval
@@ -142,3 +142,30 @@ class Animation:
         frame_idxが画像数を超えても正常に画像を取得できる。
         """
         return self.frames[self.frame_idx]
+
+
+class Time:
+    total = 0.0
+    dt = 0.0
+
+    @classmethod
+    def _update(cls, dt: float):
+        cls.dt = dt
+        cls.total += dt
+
+
+class Game:
+    def __init__(self, size: tuple[int, int], caption: str, fps: int):
+        pg.init()
+        self.screen = pg.display.set_mode(size)
+        pg.display.set_caption(caption)
+
+        self.clock = pg.time.Clock()
+        self.fps = fps
+
+    def update(self):
+        dt = self.clock.tick(self.fps) / 1000
+        Time._update(dt)
+
+    def flip(self):
+        pg.display.flip()
